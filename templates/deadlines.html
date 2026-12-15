@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Deadlines{% endblock %}
+{% block content %}
+<h1>Deadlines</h1>
+<div class="card">
+  <form method="post" action="{{ url_for('deadline_add') }}" class="inline-form">
+    <input type="hidden" name="back" value="{{ request.path }}">
+    <select name="campaign_id" required>
+      <option value="">Campaign</option>
+      {% for c in campaigns %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+    </select>
+    <input name="title" placeholder="What is due" required>
+    <select name="kind">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
+    <input type="date" name="due_date" required>
+    <button class="btn small">Add deadline</button>
+  </form>
+</div>
+{% for name, items in groups.items() %}
+  {% if items %}
+  <h3 class="group-title g-{{ name|lower|replace(' ', '-') }}">{{ name }} ({{ items|length }})</h3>
+  <div class="card">
+    {% for d in items %}
+    {% set left = days_left(d.due_date) %}
+    <div class="list-row deadline {{ 'done' if d.done }}">
+      <form method="post" action="{{ url_for('deadline_toggle', deadline_id=d.id) }}" class="tick">
+        <input type="hidden" name="back" value="{{ request.path }}">
+        <button title="mark done">{{ '&#10003;'|safe if d.done else '' }}</button>
+      </form>
+      <span><b>{{ d.title }}</b> <span class="tag">{{ d.kind }}</span><br>
+        <small><a href="{{ url_for('campaign_detail', campaign_id=d.campaign_id) }}">{{ d.campaign_title }}</a> / {{ d.brand_name }}</small></span>
+      <span class="due">{{ d.due_date|nicedate }}
+        {% if not d.done and left is not none %}<br><small>{% if left < 0 %}{{ -left }} day(s) late{% elif left == 0 %}today{% else %}{{ left }} day(s) left{% endif %}</small>{% endif %}
+      </span>
+      <form method="post" action="{{ url_for('deadline_delete', deadline_id=d.id) }}" class="del">
+        <input type="hidden" name="back" value="{{ request.path }}">
+        <button onclick="return confirm('Delete?')">x</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}
+{% endblock %}
