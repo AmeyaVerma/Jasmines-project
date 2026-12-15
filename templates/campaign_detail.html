@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ c.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ c.title }}</h1>
+    <p class="muted">{{ c.brand_name }}{% if c.brand_contact %} ({{ c.brand_contact }}){% endif %} &middot; {{ c.platform }}</p>
+  </div>
+  <div>
+    <a class="btn outline" href="{{ url_for('campaign_edit', campaign_id=c.id) }}">Edit</a>
+    <a class="btn" href="{{ url_for('invoice_new', campaign_id=c.id) }}">Make invoice</a>
+  </div>
+</div>
+
+<div class="card info-row">
+  <div><small>Fee</small><b>Rs. {{ c.fee|inr }}</b></div>
+  <div><small>Deliverables</small><b>{{ c.deliverables or '-' }}</b></div>
+  <div><small>Start</small><b>{{ c.start_date|nicedate if c.start_date else '-' }}</b></div>
+  <div><small>Posting</small><b>{{ c.post_date|nicedate if c.post_date else '-' }}</b></div>
+  <div>
+    <small>Status</small>
+    <form method="post" action="{{ url_for('campaign_status', campaign_id=c.id) }}">
+      <select name="status" onchange="this.form.submit()">
+        {% for s in statuses %}<option {{ 'selected' if s == c.status }}>{{ s }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+{% if c.notes %}<div class="card note-box"><b>Notes:</b> {{ c.notes }}</div>{% endif %}
+
+<div class="two-col">
+  <div class="card">
+    <h2>Scripts</h2>
+    {% for s in scripts %}
+      <div class="list-row">
+        <a href="{{ url_for('script_edit', script_id=s.id) }}"><b>{{ s.title }}</b></a>
+        <span class="status s-{{ s.status|lower|replace(' ', '-') }}">{{ s.status }}</span><br>
+        <small>v{{ s.version }} &middot; edited {{ s.updated_at[:10]|nicedate }}</small>
+      </div>
+    {% else %}<p class="muted">No scripts yet.</p>{% endfor %}
+    <form method="post" action="{{ url_for('script_new') }}" class="inline-form">
+      <input type="hidden" name="campaign_id" value="{{ c.id }}">
+      <input name="title" placeholder="New script title" required>
+      <button class="btn small">Add</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Deadlines</h2>
+    {% for d in deadlines %}
+      {% set left = days_left(d.due_date) %}
+      <div class="list-row deadline {{ 'done' if d.done }}">
+        <form method="post" action="{{ url_for('deadline_toggle', deadline_id=d.id) }}" class="tick">
+          <input type="hidden" name="back" value="{{ request.path }}">
+          <button title="mark done">{{ '&#10003;'|safe if d.done else '' }}</button>
+        </form>
+        <span>{{ d.title }} <span class="tag">{{ d.kind }}</span><br>
+          <small class="{% if not d.done and left is not none and left < 0 %}red{% endif %}">{{ d.due_date|nicedate }}</small></span>
+        <form method="post" action="{{ url_for('deadline_delete', deadline_id=d.id) }}" class="del">
+          <input type="hidden" name="back" value="{{ request.path }}">
+          <button title="delete" onclick="return confirm('Delete this deadline?')">x</button>
+        </form>
+      </div>
+    {% else %}<p class="muted">No deadlines added.</p>{% endfor %}
+    <form method="post" action="{{ url_for('deadline_add') }}" class="inline-form">
+      <input type="hidden" name="campaign_id" value="{{ c.id }}">
+      <input type="hidden" name="back" value="{{ request.path }}">
+      <input name="title" placeholder="eg. Send draft" required>
+      <select name="kind">{% for t in deadline_types %}<option>{{ t }}</option>{% endfor %}</select>
+      <input type="date" name="due_date" required>
+      <button class="btn small">Add</button>
+    </form>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h2>Moodboards</h2>
+    {% for m in boards %}
+      <div class="list-row"><a href="{{ url_for('moodboard_view', board_id=m.id) }}"><b>{{ m.name }}</b></a> <small>({{ m.item_count }} items)</small></div>
+    {% else %}<p class="muted">No moodboard yet.</p>{% endfor %}
+    <form method="post" action="{{ url_for('moodboard_new') }}" class="inline-form">
+      <input type="hidden" name="campaign_id" value="{{ c.id }}">
+      <input name="name" placeholder="Moodboard name" required>
+      <button class="btn small">Create</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Invoices</h2>
+    {% for i in invoices %}
+      <div class="list-row"><a href="{{ url_for('invoice_view', invoice_id=i.id) }}"><b>{{ i.invoice_no }}</b></a>
+        Rs. {{ i.total|inr }} <span class="status s-{{ i.status|lower }}">{{ i.status }}</span></div>
+    {% else %}<p class="muted">No invoice made for this campaign.</p>{% endfor %}
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('campaign_delete', campaign_id=c.id) }}" class="danger-zone">
+  <button class="btn danger small" onclick="return confirm('This deletes the campaign with its scripts, deadlines and moodboards. Continue?')">Delete campaign</button>
+</form>
+{% endblock %}

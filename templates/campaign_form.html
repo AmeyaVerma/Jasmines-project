@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'New' }} campaign{% endblock %}
+{% block content %}
+<h1>{{ 'Edit campaign' if editing else 'New campaign' }}</h1>
+<form method="post" class="card form-grid">
+  <div><label>Campaign title *</label><input name="title" value="{{ c['title'] or '' }}" required placeholder="eg. Diwali skincare reel"></div>
+  <div><label>Brand name *</label><input name="brand_name" value="{{ c['brand_name'] or '' }}" required></div>
+  <div><label>Brand contact person</label><input name="brand_contact" value="{{ c['brand_contact'] or '' }}"></div>
+  <div><label>Brand email</label><input type="email" name="brand_email" value="{{ c['brand_email'] or '' }}"></div>
+  <div><label>Platform</label>
+    <select name="platform">{% for p in platforms %}<option {{ 'selected' if c['platform'] == p }}>{{ p }}</option>{% endfor %}</select></div>
+  <div><label>Status</label>
+    <select name="status">{% for s in statuses %}<option {{ 'selected' if (c['status'] or 'Pitched') == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Fee (Rs.)</label><input type="number" step="0.01" min="0" name="fee" value="{{ c['fee'] or '' }}"></div>
+  <div><label>Deliverables</label><input name="deliverables" value="{{ c['deliverables'] or '' }}" placeholder="1 reel + 3 stories"></div>
+  <div><label>Start date</label><input type="date" name="start_date" value="{{ c['start_date'] or '' }}"></div>
+  <div><label>Posting date</label><input type="date" name="post_date" value="{{ c['post_date'] or '' }}"></div>
+  <div class="wide"><label>Notes</label><textarea name="notes" rows="3">{{ c['notes'] or '' }}</textarea></div>
+  <div class="wide">
+    <button class="btn" type="submit">Save campaign</button>
+    <a href="{{ url_for('campaign_detail', campaign_id=c['id']) if editing else url_for('campaigns') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
