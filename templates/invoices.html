@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Invoices</h1>
+  <a class="btn" href="{{ url_for('invoice_new') }}">+ New invoice</a>
+</div>
+<div class="card">
+{% if invoices %}
+<table class="table">
+  <tr><th>Invoice no.</th><th>Brand</th><th>Campaign</th><th>Date</th><th>Total (Rs.)</th><th>Status</th><th></th></tr>
+  {% for i in invoices %}
+  <tr>
+    <td><a href="{{ url_for('invoice_view', invoice_id=i.id) }}">{{ i.invoice_no }}</a></td>
+    <td>{{ i.to_name }}</td>
+    <td>{{ i.campaign_title or '-' }}</td>
+    <td>{{ i.invoice_date|nicedate }}</td>
+    <td>{{ i.total|inr }}</td>
+    <td><span class="status s-{{ i.status|lower }}">{{ i.status }}</span></td>
+    <td><a href="{{ url_for('invoice_pdf', invoice_id=i.id) }}">PDF</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No invoices yet.</p>{% endif %}
+</div>
+{% endblock %}

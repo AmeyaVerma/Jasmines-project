@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}New invoice{% endblock %}
+{% block content %}
+<h1>New invoice</h1>
+<form method="post" id="invoiceForm">
+<div class="card form-grid">
+  <div><label>Invoice no.</label><input name="invoice_no" value="{{ form.get('invoice_no', '') }}"></div>
+  <div><label>For campaign <small>(optional)</small></label>
+    <select name="campaign_id">
+      <option value="">None</option>
+      {% for c in campaigns %}<option value="{{ c.id }}" {{ 'selected' if form.get('campaign_id') == c.id|string }}>{{ c.title }} ({{ c.brand_name }})</option>{% endfor %}
+    </select></div>
+  <div><label>Invoice date</label><input type="date" name="invoice_date" value="{{ form.get('invoice_date', '') }}"></div>
+  <div><label>Due date</label><input type="date" name="due_date" value="{{ form.get('due_date', '') }}"></div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h2>Your details</h2>
+    <label>Name *</label><input name="from_name" value="{{ form.get('from_name', '') }}" required>
+    <label>Address</label><textarea name="from_address" rows="2">{{ form.get('from_address', '') }}</textarea>
+    <div class="pair">
+      <div><label>Email</label><input name="from_email" value="{{ form.get('from_email', '') }}"></div>
+      <div><label>Phone</label><input name="from_phone" value="{{ form.get('from_phone', '') }}"></div>
+    </div>
+    <div class="pair">
+      <div><label>PAN</label><input name="from_pan" value="{{ form.get('from_pan', '') }}"></div>
+      <div><label>GSTIN <small>(if registered)</small></label><input name="from_gstin" value="{{ form.get('from_gstin', '') }}"></div>
+    </div>
+    <h3>Bank details for payment</h3>
+    <div class="pair">
+      <div><label>Account name</label><input name="account_name" value="{{ form.get('account_name', '') }}"></div>
+      <div><label>Bank</label><input name="bank_name" value="{{ form.get('bank_name', '') }}"></div>
+    </div>
+    <div class="pair">
+      <div><label>Account no.</label><input name="account_no" value="{{ form.get('account_no', '') }}"></div>
+      <div><label>IFSC</label><input name="ifsc" value="{{ form.get('ifsc', '') }}"></div>
+    </div>
+    <label>UPI ID</label><input name="upi_id" value="{{ form.get('upi_id', '') }}">
+    <label class="check"><input type="checkbox" name="save_profile" value="1"> Save these details to my profile</label>
+  </div>
+
+  <div class="card">
+    <h2>Bill to (brand)</h2>
+    <label>Brand / company name *</label><input name="to_name" value="{{ form.get('to_name', '') }}" required>
+    <label>Address</label><textarea name="to_address" rows="2">{{ form.get('to_address', '') }}</textarea>
+    <label>Email</label><input name="to_email" value="{{ form.get('to_email', '') }}">
+    <label>Brand GSTIN</label><input name="to_gstin" value="{{ form.get('to_gstin', '') }}">
+    <label>Notes on invoice</label>
+    <textarea name="notes" rows="3" placeholder="eg. Payment within 15 days of posting">{{ form.get('notes', '') }}</textarea>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Items</h2>
+  <table class="table items" id="itemsTable">
+    <tr><th>Description</th><th style="width:90px">Qty</th><th style="width:140px">Rate (Rs.)</th><th style="width:140px">Amount</th><th></th></tr>
+    {% for d, q, r in items %}
+    <tr class="item-row">
+      <td><input name="item_desc" value="{{ d }}" placeholder="eg. 1 Instagram reel"></td>
+      <td><input name="item_qty" type="number" step="0.01" min="0" value="{{ q }}"></td>
+      <td><input name="item_rate" type="number" step="0.01" min="0" value="{{ r }}"></td>
+      <td class="amt">0.00</td>
+      <td><button type="button" class="remove-row">x</button></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <button type="button" class="btn small outline" id="addRow">+ Add item</button>
+
+  <div class="totals">
+    <div><span>Subtotal</span><b id="subtotal">0.00</b></div>
+    <div><span>GST
+      <select name="tax_rate" id="taxRate">
+        {% for t in ['0', '5', '12', '18', '28'] %}<option value="{{ t }}" {{ 'selected' if form.get('tax_rate', '0')|string == t }}>{{ t }}%</option>{% endfor %}
+      </select></span><b id="taxAmt">0.00</b></div>
+    <div class="grand"><span>Total (Rs.)</span><b id="grandTotal">0.00</b></div>
+  </div>
+</div>
+<button class="btn" type="submit">Create invoice</button>
+<a href="{{ url_for('invoices') }}">Cancel</a>
+</form>
+{% endblock %}
