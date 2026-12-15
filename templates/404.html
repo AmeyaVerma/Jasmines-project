@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}<h1>Page not found</h1><p>This page doesn't exist or isn't yours. <a href="{{ url_for('index') }}">Go back</a></p>{% endblock %}
+{% block public %}<div class="auth-box"><h2>Page not found</h2><p><a href="{{ url_for('index') }}">Go back</a></p></div>{% endblock %}

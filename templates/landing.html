@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public %}
+<div class="landing">
+  <h1>Creator<span>Hub</span></h1>
+  <p class="tagline">One place for your brand collabs. Keep track of campaigns, write and fix scripts,
+     never miss a posting date, and send a proper invoice when the work is done.</p>
+  <div class="landing-btns">
+    <a class="btn" href="{{ url_for('register') }}">Create an account</a>
+    <a class="btn outline" href="{{ url_for('login') }}">Log in</a>
+  </div>
+  <div class="features">
+    <div><h3>Campaigns</h3><p>Brand, fee, deliverables and status for every deal.</p></div>
+    <div><h3>Scripts</h3><p>Write drafts, note the brand's feedback, go back to old versions.</p></div>
+    <div><h3>Deadlines</h3><p>Shoot, draft and posting dates sorted by what is due first.</p></div>
+    <div><h3>Moodboards</h3><p>Reference images, colours and notes for each campaign.</p></div>
+    <div><h3>Invoices</h3><p>Fill your details and the brand's, download the PDF.</p></div>
+  </div>
+</div>
+{% endblock %}

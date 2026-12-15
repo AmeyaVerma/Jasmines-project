@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block public %}
+<div class="auth-box">
+  <h2>Create your account</h2>
+  <form method="post">
+    <label>Full name</label>
+    <input name="full_name" value="{{ form.get('full_name', '') }}" required>
+    <label>Instagram / YouTube handle <small>(optional)</small></label>
+    <input name="handle" placeholder="@yourhandle" value="{{ form.get('handle', '') }}">
+    <label>Email</label>
+    <input type="email" name="email" value="{{ form.get('email', '') }}" required>
+    <label>Password</label>
+    <input type="password" name="password" minlength="6" required>
+    <label>Confirm password</label>
+    <input type="password" name="confirm" required>
+    <button class="btn full" type="submit">Sign up</button>
+  </form>
+  <p class="small-link">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}
