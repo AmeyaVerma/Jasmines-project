@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Scripts{% endblock %}
+{% block content %}
+<h1>Scripts</h1>
+<div class="card">
+  <form method="post" action="{{ url_for('script_new') }}" class="inline-form">
+    <select name="campaign_id" required>
+      <option value="">Choose campaign</option>
+      {% for c in campaigns %}<option value="{{ c.id }}">{{ c.title }} ({{ c.brand_name }})</option>{% endfor %}
+    </select>
+    <input name="title" placeholder="Script title" required>
+    <button class="btn small">New script</button>
+  </form>
+</div>
+<div class="card">
+{% if scripts %}
+<table class="table">
+  <tr><th>Title</th><th>Campaign</th><th>Version</th><th>Last edited</th><th>Status</th></tr>
+  {% for s in scripts %}
+  <tr>
+    <td><a href="{{ url_for('script_edit', script_id=s.id) }}">{{ s.title }}</a></td>
+    <td>{{ s.campaign_title }} <small class="muted">/ {{ s.brand_name }}</small></td>
+    <td>v{{ s.version }}</td>
+    <td>{{ s.updated_at[:10]|nicedate }}</td>
+    <td><span class="status s-{{ s.status|lower|replace(' ', '-') }}">{{ s.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No scripts yet.</p>{% endif %}
+</div>
+{% endblock %}

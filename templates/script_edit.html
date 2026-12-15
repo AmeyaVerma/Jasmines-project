@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ s.title }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('campaign_detail', campaign_id=s.cid) }}">&larr; {{ s.campaign_title }}</a> / {{ s.brand_name }}</p>
+<div class="script-wrap">
+  <form method="post" id="scriptForm" class="card editor">
+    <input class="title-input" name="title" value="{{ s.title }}">
+    <div class="toolbar">
+      <span id="wordCount">0 words</span> &middot; <span id="readTime">0 sec</span>
+      <span id="saveState" class="muted"></span>
+    </div>
+    <textarea name="body" id="scriptBody" data-autosave="{{ url_for('script_autosave', script_id=s.id) }}"
+      placeholder="HOOK:&#10;&#10;MAIN PART:&#10;&#10;CTA:">{{ s.body or '' }}</textarea>
+    <button class="btn" type="submit">Save version</button>
+  </form>
+
+  <div class="side">
+    <div class="card">
+      <label>Status</label>
+      <select name="status" form="scriptForm">
+        {% for st in statuses %}<option {{ 'selected' if st == s.status }}>{{ st }}</option>{% endfor %}
+      </select>
+      <label>Brand feedback</label>
+      <textarea name="brand_feedback" form="scriptForm" rows="5" placeholder="Paste what the brand said here">{{ s.brand_feedback or '' }}</textarea>
+      <p class="muted"><small>On version {{ s.version }}. Saving changed text makes a new version.</small></p>
+    </div>
+    <div class="card">
+      <h3>Older versions</h3>
+      {% for v in versions %}
+        <details>
+          <summary>v{{ v.version }} <small class="muted">{{ v.saved_at[:16] }}</small></summary>
+          <pre class="old-version">{{ v.body }}</pre>
+          <form method="post" action="{{ url_for('script_restore', script_id=s.id, version_id=v.id) }}">
+            <button class="btn small outline">Restore this</button>
+          </form>
+        </details>
+      {% else %}<p class="muted"><small>No older versions yet.</small></p>{% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('script_delete', script_id=s.id) }}">
+      <button class="btn danger small" onclick="return confirm('Delete this script?')">Delete script</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
