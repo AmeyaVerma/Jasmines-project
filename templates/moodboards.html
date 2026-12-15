@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Moodboards{% endblock %}
+{% block content %}
+<h1>Moodboards</h1>
+<div class="card">
+  <form method="post" action="{{ url_for('moodboard_new') }}" class="inline-form">
+    <select name="campaign_id" required>
+      <option value="">Campaign</option>
+      {% for c in campaigns %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+    </select>
+    <input name="name" placeholder="Moodboard name" required>
+    <input name="description" placeholder="Short description (optional)">
+    <button class="btn small">Create</button>
+  </form>
+</div>
+<div class="board-grid">
+  {% for b in boards %}
+  <a class="board-card" href="{{ url_for('moodboard_view', board_id=b.id) }}">
+    {% if b.cover %}<img src="{{ url_for('uploaded_file', filename=b.cover) }}" alt="">{% else %}<div class="no-cover">no images yet</div>{% endif %}
+    <div class="board-info"><b>{{ b.name }}</b><br><small>{{ b.campaign_title }} &middot; {{ b.item_count }} items</small></div>
+  </a>
+  {% else %}<p class="muted">No moodboards yet.</p>{% endfor %}
+</div>
+{% endblock %}
