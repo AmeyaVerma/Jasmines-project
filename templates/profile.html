@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+<p class="muted">These details get filled into every new invoice so you don't have to type them each time.</p>
+<form method="post" class="card form-grid">
+  <div><label>Full name *</label><input name="full_name" value="{{ user.full_name }}" required></div>
+  <div><label>Handle</label><input name="handle" value="{{ user.handle or '' }}" placeholder="@handle"></div>
+  <div><label>Email <small>(login, can't change)</small></label><input value="{{ user.email }}" disabled></div>
+  <div><label>Phone</label><input name="phone" value="{{ user.phone or '' }}"></div>
+  <div class="wide"><label>Address</label><textarea name="address" rows="2">{{ user.address or '' }}</textarea></div>
+  <div><label>PAN</label><input name="pan" value="{{ user.pan or '' }}" maxlength="10"></div>
+  <div><label>GSTIN</label><input name="gstin" value="{{ user.gstin or '' }}" maxlength="15"></div>
+  <div class="wide"><h3>Bank details</h3></div>
+  <div><label>Account holder name</label><input name="account_name" value="{{ user.account_name or '' }}"></div>
+  <div><label>Bank name</label><input name="bank_name" value="{{ user.bank_name or '' }}"></div>
+  <div><label>Account number</label><input name="account_no" value="{{ user.account_no or '' }}"></div>
+  <div><label>IFSC</label><input name="ifsc" value="{{ user.ifsc or '' }}" maxlength="11"></div>
+  <div><label>UPI ID</label><input name="upi_id" value="{{ user.upi_id or '' }}"></div>
+  <div class="wide"><button class="btn" type="submit">Save profile</button></div>
+</form>
+{% endblock %}
